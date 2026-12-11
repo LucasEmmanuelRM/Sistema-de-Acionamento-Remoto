@@ -13,7 +13,7 @@
 ////////////////////////////////////////////////////////////
 //  Piscando, verde    = Sem conexão com o acionador      //
 //  Aceso, verde       = Com conexão, acionador em espera //
-//  Piscando, amarelo  = Falta de continuidade no skib    //
+//  Piscando, amarleo  = Falta de continuidade no skib    //
 //  Aceso, amarelo     = Com conexão, pronto pra ignição  //
 //  Piscando, vermelho = Ignição em andamento             //
 ////////////////////////////////////////////////////////////
@@ -145,7 +145,7 @@ void montar_pacote (char* msg){
 // Função de atualizar o estado interno da Estação Base
 void atualizar_estagio(){
   if(digitalRead(KEY_A) == HIGH){
-    if(digitalRead(KEY_I) == HIGH)
+    if(digitalRead(KEY_I) == LOW)
       estagio = ARMADO;
     else
       estagio = IGNICAO;
@@ -181,12 +181,12 @@ void atualizar_estagio(){
 // Função de receber o pacote do Acionador Remoto e atualizar o LED RGB
 void receber_pacote(){
   if (Serial2.available() < PK_SIZE)
-    return;
+    estagio_ar = 0;
 
   Serial2.readBytes((uint8_t *)&recebido, PK_SIZE);
 
   if (recebido.cod != COD)
-    return;
+    estagio_ar = 0;
   
   ultimo_contato = millis();
   uint16_t check = crc16((uint8_t *)&recebido, 9);
@@ -198,7 +198,7 @@ void receber_pacote(){
     case SEM_CONEXAO:
       if (millis() - ultimo_envio >= intervalo*2){
         digitalWrite(LED_RGB_R, LOW);
-        digitalWrite(LED_RGB_G, !digitalRead(LED_RGB_G));
+        digitalWrite(LED_RGB_G, digitalRead(LED_RGB_G));
         digitalWrite(LED_RGB_B, LOW);
       }
       break;
@@ -216,15 +216,15 @@ void receber_pacote(){
         digitalWrite(LED_RGB_B, LOW);
       }
       else if (recebido.msg == "NSKB" && millis() - ultimo_envio >= intervalo*2){
-        digitalWrite(LED_RGB_R, !digitalRead(LED_RGB_R));
-        digitalWrite(LED_RGB_G, !digitalRead(LED_RGB_G));
+        digitalWrite(LED_RGB_R, digitalRead(LED_RGB_R));
+        digitalWrite(LED_RGB_G, digitalRead(LED_RGB_G));
         digitalWrite(LED_RGB_B, LOW);
       }
       break;
 
     case ACIONADO:
       if (millis() - ultimo_envio >= intervalo){
-        digitalWrite(LED_RGB_R, !digitalRead(LED_RGB_R));
+        digitalWrite(LED_RGB_R, digitalRead(LED_RGB_R));
         digitalWrite(LED_RGB_G, LOW);
         digitalWrite(LED_RGB_B, LOW);
       }
